@@ -18,15 +18,9 @@ import {
   createSubBusinessRecord,
   type SubBusinessDraftInput,
 } from './utils/catalogLogic';
-import {
-  onFrame,
-  startScroll,
-  watchReveals,
-} from './utils/scrollEngine';
+import { watchReveals } from './utils/scrollEngine';
 import { Navbar } from './components/Navbar';
 import { HeroHub } from './components/HeroHub';
-import { HouseTicker } from './components/HouseTicker';
-import { PillarDetailOverlay } from './components/PillarDetailOverlay';
 import { HairBeautySection } from './components/HairBeautySection';
 import { RoyalKitchenSection } from './components/RoyalKitchenSection';
 import { SubBusinessesSection } from './components/SubBusinessesSection';
@@ -35,6 +29,7 @@ import {
   InquiryModal,
   MediaLightboxModal,
 } from './components/Modals';
+import { PillarDetailOverlay } from './components/PillarDetailOverlay';
 import { Footer } from './components/Footer';
 
 const STORAGE_KEY_VENTURES = 'rap_custom_sub_businesses_v1';
@@ -68,16 +63,17 @@ export default function App() {
   }>({ open: false, business: 'Royal African Pride' });
   const [addVentureOpen, setAddVentureOpen] = useState(false);
 
-  // Boot single Scrolltide Lenis loop, progressive reveals, and discrete scroll-spy
+  // Progressive reveals + event-driven rAF-throttled scroll-spy (zero idle CPU loop)
   useEffect(() => {
-    const stopScroll = startScroll();
     const stopReveals = watchReveals(document);
     const sectionIds = PRIMARY_NAV_ITEMS.map((item) => item.id);
 
     let lastLight: boolean | null = null;
     let lastSection: string | null = null;
+    let rafId = 0;
 
     const checkScrollState = () => {
+      rafId = 0;
       const lightSections = document.querySelectorAll<HTMLElement>(
         '[data-surface="light"]'
       );
@@ -98,7 +94,7 @@ export default function App() {
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (!el) continue;
-        if (el.getBoundingClientRect().top <= 180) {
+        if (el.getBoundingClientRect().top <= 160) {
           current = id;
         }
       }
@@ -109,13 +105,21 @@ export default function App() {
       }
     };
 
+    const scheduleCheck = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(checkScrollState);
+      }
+    };
+
     checkScrollState();
-    const stopSpy = onFrame(checkScrollState);
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
 
     return () => {
-      stopSpy();
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
       stopReveals();
-      stopScroll();
     };
   }, []);
 
@@ -166,7 +170,7 @@ export default function App() {
 
   const handleAddLocalMedia = (newItem: HairLookItem) => {
     setHairLooks((prev) => [newItem, ...prev]);
-    toast.success('Lookbook Preview Added', {
+    toast.success('Lookbook preview added', {
       description: `"${newItem.title}" is now live in your Royal Headmistress gallery.`,
     });
   };
@@ -174,7 +178,7 @@ export default function App() {
   const handleAddVenture = (draft: SubBusinessDraftInput) => {
     const created = createSubBusinessRecord(subBusinesses, draft);
     setSubBusinesses((prev) => [...prev, created]);
-    toast.success('Sub-Business Added', {
+    toast.success('Sub-business added', {
       description: `${created.name} is now listed under Royal African Pride.`,
     });
   };
@@ -186,7 +190,7 @@ export default function App() {
     } catch {
       // Ignore
     }
-    toast('Directory Restored', {
+    toast('Directory restored', {
       description: 'House directory has been restored to default divisions.',
     });
   };
@@ -206,8 +210,6 @@ export default function App() {
           onWatchReel={setSelectedMedia}
           onOpenInquiry={handleOpenInquiry}
         />
-
-        <HouseTicker />
 
         <HairBeautySection
           looks={hairLooks}
@@ -260,10 +262,10 @@ export default function App() {
         theme="dark"
         toastOptions={{
           style: {
-            background: '#12100E',
+            background: '#171512',
             color: '#F2ECE1',
-            border: '1px solid rgba(207, 163, 75, 0.42)',
-            borderRadius: '0px',
+            border: '1px solid rgba(242, 236, 225, 0.14)',
+            borderRadius: '10px',
             boxShadow: '0 24px 48px rgba(0, 0, 0, 0.58)',
             fontFamily: 'var(--font-sans)',
           },

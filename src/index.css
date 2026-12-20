@@ -1,20 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Boska", "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Satoshi", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Boska", Georgia, "Times New Roman", serif;
+  --font-sans: "Satoshi", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Dark Obsidian Ramp */
   --color-obsidian: #0b0a09;
-  --color-obsidian-soft: #141210;
-  --color-linen: #ede6d8;
-  --color-linen-deep: #dfd6c5;
-  --color-ink: #1a1612;
-  --color-ink-muted: #5d554a;
+  --color-obsidian-surface: #11100e;
+  --color-obsidian-card: #171512;
+  --color-obsidian-raised: #201d19;
   --color-bone: #f2ece1;
-  --color-stone: #a89f91;
+  --color-bone-secondary: #b5aca0;
+  --color-bone-muted: #847c70;
+
+  /* Light Alabaster Ramp */
+  --color-alabaster: #f4efe6;
+  --color-alabaster-card: #faf7f1;
+  --color-alabaster-raised: #eae2d4;
+  --color-ink: #1a1612;
+  --color-ink-secondary: #595147;
+  --color-ink-muted: #786f63;
+
+  /* Single Accent — Burnished Gold */
   --color-gold: #cfa34b;
-  --color-gold-deep: #9c7426;
-  --color-gold-bright: #e5c170;
+  --color-gold-hover: #dfb763;
+  --color-gold-dark-ink: #e2be72;
+  --color-gold-light-ink: #8a641a;
+
+  /* Semantic */
+  --color-error-dark: #e56b6f;
+}
+
+:root {
+  --hairline-dark: rgba(242, 236, 225, 0.09);
+  --hairline-dark-strong: rgba(242, 236, 225, 0.18);
+  --hairline-light: rgba(26, 22, 18, 0.1);
+  --hairline-light-strong: rgba(26, 22, 18, 0.22);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
@@ -23,10 +47,13 @@
     color: #f2ece1;
     font-family: var(--font-sans);
     overflow-x: clip;
+    scroll-behavior: smooth;
   }
 
   body {
     overflow-x: clip;
+    background-color: #0b0a09;
+    color: #f2ece1;
   }
 
   h1,
@@ -43,45 +70,79 @@
   }
 }
 
-/* Refined Architectural Surfaces — clean matte obsidian & warm alabaster stone */
-.bg-woven-obsidian {
-  background-color: #0a0908;
-  background-image: radial-gradient(
-    ellipse 85% 60% at 50% 0%,
-    rgba(207, 163, 75, 0.045) 0%,
-    transparent 65%
-  );
+/* Signature 1px burnished-gold architectural rules */
+.hairline-gold-dark {
+  height: 1px;
+  background-color: #cfa34b;
 }
 
-.bg-woven-linen {
-  background-color: #f3eee5;
-  background-image: radial-gradient(
-    ellipse 90% 55% at 50% 0%,
-    rgba(255, 255, 255, 0.42) 0%,
-    transparent 70%
-  );
+.hairline-gold-light {
+  height: 1px;
+  background-color: #8a641a;
 }
 
-/* Sculpted Travertine Plinth Shelf */
-.stone-plinth {
-  background: linear-gradient(
-    180deg,
-    #efe9de 0%,
-    #e6decf 48%,
-    #dcd2bf 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    inset 0 -14px 24px rgba(82, 69, 49, 0.09);
+/* Authentic black-ink crest treatment on warm alabaster plaques */
+.crest-letterpress {
+  mix-blend-mode: multiply;
+  filter: contrast(1.06);
 }
 
-/* Seamless ivory-gold foil rendering for black-on-white line-art crests on dark grounds */
-.logo-gold-foil {
-  filter: invert(1) sepia(0.28) saturate(1.45) brightness(1.06) contrast(1.04);
-  mix-blend-mode: screen;
+/* Tabular mono index numerals */
+.tabular-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Perspective 3D utilities */
+/* Fine-pointer gated hover craft */
+.media-hover-zoom {
+  transition: transform 380ms var(--ease-out);
+}
+
+.card-hover-lift {
+  transition:
+    border-color 220ms var(--ease-out),
+    background-color 220ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .media-hover-zoom {
+    transform: scale(1.03);
+  }
+
+  .card-hover-lift:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* Smooth modal entrance via @starting-style */
+.modal-backdrop {
+  opacity: 1;
+  transition: opacity 200ms var(--ease-out);
+}
+
+@starting-style {
+  .modal-backdrop {
+    opacity: 0;
+  }
+}
+
+.modal-panel {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+@starting-style {
+  .modal-panel {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+}
+
+/* Perspective 3D utilities retained for Parallax3D compatibility */
 .perspective-stage {
   perspective: 1200px;
   transform-style: preserve-3d;
@@ -91,25 +152,14 @@
   transform-style: preserve-3d;
 }
 
-/* Clean hairline gold editorial rule */
-.stitch-divider-dark {
-  background-color: #cfa34b;
-  height: 1px;
-}
-
-.stitch-divider-light {
-  background-color: #9c7426;
-  height: 1px;
-}
-
-/* Scrolltide house-curve progressive reveals (visible cleanly without JS) */
+/* Progressive reveals (visible without JS) */
 .js [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 14px, 0);
   transition:
-    opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.78s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--i, 0) * 65ms);
+    opacity 520ms var(--ease-out),
+    transform 520ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 50ms);
 }
 
 .js [data-reveal].is-in {
@@ -117,42 +167,27 @@
   transform: none;
 }
 
-.tabular-readout {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-@keyframes rap-marquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.house-ticker-track {
-  display: flex;
-  width: max-content;
-  animation: rap-marquee 42s linear infinite;
-}
-
-.house-ticker-wrap:hover .house-ticker-track {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .js [data-reveal] {
     opacity: 1;
     transform: none;
     transition: none;
   }
+
+  .modal-backdrop,
+  .modal-panel,
+  .media-hover-zoom,
+  .card-hover-lift {
+    transition: none;
+  }
+
   .perspective-stage,
   .preserve-3d {
     perspective: none;
     transform-style: flat;
-  }
-  .house-ticker-track {
-    animation: none;
   }
 }

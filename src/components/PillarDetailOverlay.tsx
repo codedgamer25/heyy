@@ -1,5 +1,4 @@
-import React, { useEffect, useRef } from 'react';
-import { animate, stagger } from 'animejs';
+import React, { useEffect } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import type { HousePillar } from '../data/brandData';
 import { SafeMediaImage } from './Parallax3D';
@@ -12,9 +11,8 @@ interface PillarDetailOverlayProps {
 }
 
 /**
- * Full-Screen Split Atelier Detail Takeover (mirrors 00:06-00:23 in reference video):
- * Deep color-themed woven backdrop, Anime.js staggered hairline spec rows,
- * interactive golden woven thread canvas aura, and 3D showcase subject on the right.
+ * Calm editorial detail modal for inspecting a house pillar without
+ * noisy cursor-spark overlays or full-viewport scroll interference.
  */
 export function PillarDetailOverlay({
   pillar,
@@ -22,148 +20,20 @@ export function PillarDetailOverlay({
   onNext,
   onInquire,
 }: PillarDetailOverlayProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     if (!pillar) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [pillar, onClose]);
-
-  // Anime.js staggered reveal on open and when cycling Next House
-  useEffect(() => {
-    if (
-      !pillar ||
-      !contentRef.current ||
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-
-    const staggered = contentRef.current.querySelectorAll('.pillar-anim-item');
-    const mediaFrame = contentRef.current.querySelector('.pillar-anim-media');
-
-    const textAnim = animate(staggered, {
-      translateY: [22, 0],
-      opacity: [0, 1],
-      duration: 620,
-      delay: stagger(65),
-      ease: 'outExpo',
-    });
-
-    const mediaAnim = mediaFrame
-      ? animate(mediaFrame, {
-          scale: [0.95, 1],
-          opacity: [0, 1],
-          duration: 680,
-          delay: 90,
-          ease: 'outExpo',
-        })
-      : null;
-
-    return () => {
-      textAnim.pause();
-      mediaAnim?.pause();
-    };
-  }, [pillar]);
-
-  // Subtle interactive golden woven stitch bloom reacting to mouse hover
-  useEffect(() => {
-    if (!pillar) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const reduced = window.matchMedia?.(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    let rafId = 0;
-    const sparks: {
-      x: number;
-      y: number;
-      size: number;
-      alpha: number;
-      decay: number;
-    }[] = [];
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-
-    const drawStaticMotif = () => {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-
-      // Clean dark studio canvas with subtle interactive gold stitch sparks only
-
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.alpha -= s.decay;
-        if (s.alpha <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        ctx.strokeStyle = pillar.accentColor;
-        ctx.globalAlpha = s.alpha;
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(s.x - s.size, s.y - s.size);
-        ctx.lineTo(s.x + s.size, s.y + s.size);
-        ctx.moveTo(s.x + s.size, s.y - s.size);
-        ctx.lineTo(s.x - s.size, s.y + s.size);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    };
-
-    const tick = () => {
-      drawStaticMotif();
-      if (sparks.length > 0 && !reduced) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
-    };
-
-    drawStaticMotif();
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (reduced) return;
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      // Snap to subtle 14px woven grid just like cross-stitch canvas blooms
-      const gx = Math.round(x / 14) * 14;
-      const gy = Math.round(y / 14) * 14;
-      if (sparks.length < 48) {
-        sparks.push({ x: gx, y: gy, size: 4, alpha: 0.75, decay: 0.025 });
-      }
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onPointerMove);
-    };
-  }, [pillar]);
 
   if (!pillar) return null;
 
@@ -172,97 +42,82 @@ export function PillarDetailOverlay({
       role="dialog"
       aria-modal="true"
       aria-labelledby="pillar-overlay-title"
-      style={{ backgroundColor: pillar.themeBg }}
-      className="bg-woven-obsidian fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-6 sm:p-10"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#0B0A09]/82 p-4 backdrop-blur-md sm:p-8"
+      onClick={onClose}
     >
-      {/* Interactive Golden Cross-Stitch Canvas Aura */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 h-full w-full"
-      />
-
-      {/* Minimal Top-Right Close Control (00:06-00:23) */}
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close house story"
-        className="fixed right-6 top-6 z-20 inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F2ECE1]/85 transition-colors hover:text-[#E5C170] cursor-pointer"
-      >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F2ECE1]/30">
-          <X className="h-4 w-4" />
-        </span>
-        <span className="hidden sm:inline">Close</span>
-      </button>
-
       <div
-        ref={contentRef}
-        className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 py-12 lg:grid-cols-12"
+        style={{ backgroundColor: pillar.themeBg }}
+        className="modal-panel relative my-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-[#F2ECE1]/12 text-[#F2ECE1] shadow-[0_32px_80px_rgba(0,0,0,0.65)]"
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Left Editorial Specification Column */}
-        <div className="lg:col-span-6">
-          <h2
-            id="pillar-overlay-title"
-            style={{ color: pillar.accentColor }}
-            className="pillar-anim-item font-display text-[clamp(2.8rem,5.5vw,4.8rem)] font-medium leading-[0.98] tracking-[-0.015em] will-change-transform"
-          >
-            {pillar.title}
-          </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close house story"
+          className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#F2ECE1]/14 bg-[#171512]/90 text-[#F2ECE1] transition-[border-color,color] duration-150 hover:border-[#CFA34B] hover:text-[#E2BE72] cursor-pointer"
+        >
+          <X className="h-4 w-4" strokeWidth={1.5} />
+        </button>
 
-          <p className="pillar-anim-item mt-6 max-w-lg text-base leading-relaxed text-[#E3DCD0] will-change-transform">
-            {pillar.story}
-          </p>
+        <div className="grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-medium text-[#E2BE72]">
+              {pillar.subtitle}
+            </p>
+            <h2
+              id="pillar-overlay-title"
+              className="mt-2 font-display text-[clamp(2.2rem,4.5vw,3.5rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#F2ECE1]"
+            >
+              {pillar.title}
+            </h2>
 
-          {/* Hairline Spec Rows (mirrors HEAD / HEART / BASE in reference video) */}
-          <dl className="mt-9 divide-y divide-[#F2ECE1]/14 border-y border-[#F2ECE1]/14">
-            {pillar.specs.map((spec) => (
-              <div
-                key={spec.label}
-                className="pillar-anim-item grid grid-cols-12 items-baseline gap-3 py-4 will-change-transform"
+            <p className="mt-5 max-w-xl text-base leading-[1.65] text-[#B5ACA0]">
+              {pillar.story}
+            </p>
+
+            <dl className="mt-8 divide-y divide-[#F2ECE1]/10 border-y border-[#F2ECE1]/10">
+              {pillar.specs.map((spec) => (
+                <div
+                  key={spec.label}
+                  className="grid grid-cols-12 items-baseline gap-3 py-3.5 text-sm"
+                >
+                  <dt className="col-span-3 text-[#847C70]">{spec.label}</dt>
+                  <dd className="col-span-5 font-medium text-[#F2ECE1]">
+                    {spec.value}
+                  </dd>
+                  <dd className="col-span-4 text-right text-xs text-[#B5ACA0]">
+                    {spec.note}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="mt-4 text-xs text-[#847C70]">{pillar.footerNote}</p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onInquire(pillar.title);
+                }}
+                className="inline-flex h-11 items-center justify-center rounded-md bg-[#CFA34B] px-5 text-sm font-medium text-[#0B0A09] transition-[background-color,transform] duration-150 hover:bg-[#DFB763] active:scale-[0.97] cursor-pointer"
               >
-                <dt className="col-span-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A89F91]">
-                  {spec.label}
-                </dt>
-                <dd className="col-span-5 font-display text-2xl font-medium text-[#F2ECE1]">
-                  {spec.value}
-                </dd>
-                <dd className="col-span-4 text-right font-display text-sm italic text-[#A89F91]">
-                  {spec.note}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className="pillar-anim-item mt-4 text-[11px] font-medium uppercase tracking-[0.18em] text-[#A89F91] will-change-transform">
-            {pillar.footerNote}
-          </p>
-
-          <div className="pillar-anim-item mt-8 flex flex-wrap items-center gap-4 will-change-transform">
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onInquire(pillar.title);
-              }}
-              className="inline-flex min-h-11 items-center justify-center bg-[#CFA34B] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B0A09] transition-all duration-150 hover:bg-[#E5C170] active:scale-[0.985] cursor-pointer"
-            >
-              Inquire About House
-            </button>
-            <button
-              type="button"
-              onClick={onNext}
-              className="inline-flex min-h-11 items-center gap-2 border border-[#F2ECE1]/30 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F2ECE1] transition-all duration-150 hover:border-[#CFA34B] hover:text-[#E5C170] active:scale-[0.985] cursor-pointer"
-            >
-              <span>Next House</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+                Inquire about house
+              </button>
+              <button
+                type="button"
+                onClick={onNext}
+                className="inline-flex h-11 items-center gap-2 rounded-md border border-[#F2ECE1]/18 bg-[#171512]/60 px-5 text-sm font-medium text-[#F2ECE1] transition-[border-color,color,transform] duration-150 hover:border-[#CFA34B] hover:text-[#E2BE72] active:scale-[0.97] cursor-pointer"
+              >
+                <span>Next house</span>
+                <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* Right Interactive 3D Subject Stage */}
-        <div className="pillar-anim-media flex justify-center will-change-transform lg:col-span-6">
-          <div className="w-full max-w-md">
-            <div className="overflow-hidden border border-[#CFA34B]/35 bg-[#0B0A09] shadow-[0_32px_64px_rgba(0,0,0,0.65)]">
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-xl border border-[#F2ECE1]/12 bg-[#0B0A09]">
               <div className="relative aspect-[3/4] w-full">
                 {pillar.mediaType === 'video' ? (
                   <video
@@ -284,11 +139,11 @@ export function PillarDetailOverlay({
                 )}
               </div>
               {pillar.logoOverlay && (
-                <div className="border-t border-[#F2ECE1]/12 bg-[#0D0B09] px-6 py-4">
+                <div className="flex items-center justify-center border-t border-[#F2ECE1]/10 bg-[#F4EFE6] px-6 py-3">
                   <SafeMediaImage
                     src={pillar.logoOverlay}
                     alt={`${pillar.title} logo`}
-                    className="logo-gold-foil mx-auto h-11 w-full object-contain"
+                    className="crest-letterpress h-10 w-36 object-contain"
                   />
                 </div>
               )}

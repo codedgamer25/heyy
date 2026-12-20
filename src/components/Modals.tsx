@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { animate } from 'animejs';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { CheckCircle2, X } from 'lucide-react';
 import type { HairLookItem, SubBusiness } from '../data/brandData';
@@ -10,26 +9,21 @@ import {
 } from '../utils/catalogLogic';
 import { SafeMediaImage } from './Parallax3D';
 
-function useModalEntrance(isOpen: boolean, panelRef: React.RefObject<HTMLDivElement | null>) {
+function useModalEffects(isOpen: boolean, onClose: () => void) {
   useEffect(() => {
-    if (
-      !isOpen ||
-      !panelRef.current ||
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-    const anim = animate(panelRef.current, {
-      scale: [0.96, 1],
-      translateY: [14, 0],
-      opacity: [0, 1],
-      duration: 320,
-      ease: 'outExpo',
-    });
-    return () => {
-      anim.pause();
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
     };
-  }, [isOpen, panelRef]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose]);
 }
 
 /* ============================================================================
@@ -46,17 +40,7 @@ export function MediaLightboxModal({
   onClose,
   onInquireLook,
 }: MediaLightboxModalProps) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  useModalEntrance(Boolean(item), panelRef);
-
-  useEffect(() => {
-    if (!item) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [item, onClose]);
+  useModalEffects(Boolean(item), onClose);
 
   if (!item) return null;
 
@@ -65,24 +49,23 @@ export function MediaLightboxModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0A09]/88 p-4 backdrop-blur-md"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0B0A09]/85 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        ref={panelRef}
-        className="bg-woven-obsidian relative grid w-full max-w-4xl grid-cols-1 overflow-hidden border border-[#CFA34B]/35 shadow-[0_32px_80px_rgba(0,0,0,0.75)] md:grid-cols-12"
+        className="modal-panel relative grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-[#F2ECE1]/12 bg-[#11100E] shadow-[0_32px_80px_rgba(0,0,0,0.75)] md:grid-cols-12"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close media viewer"
-          className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center border border-[#F2ECE1]/20 bg-[#0B0A09]/85 text-[#F2ECE1] transition-colors hover:border-[#CFA34B] hover:text-[#E5C170] cursor-pointer"
+          className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#F2ECE1]/14 bg-[#171512]/90 text-[#F2ECE1] transition-[border-color,color] duration-150 hover:border-[#CFA34B] hover:text-[#E2BE72] cursor-pointer"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
 
-        <div className="flex items-center justify-center bg-[#080706] md:col-span-7">
+        <div className="flex items-center justify-center bg-[#0B0A09] md:col-span-7">
           {item.mediaType === 'video' ? (
             <video
               src={item.src}
@@ -104,38 +87,39 @@ export function MediaLightboxModal({
 
         <div className="flex flex-col justify-between border-t border-[#F2ECE1]/10 p-6 md:col-span-5 md:border-l md:border-t-0 md:p-7">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CFA34B]">
-              {item.brandLine} · {item.mediaType === 'video' ? 'Studio Video Reel' : 'Lookbook Portrait'}
+            <p className="text-xs font-medium text-[#E2BE72]">
+              {item.brandLine} ·{' '}
+              {item.mediaType === 'video' ? 'Studio video reel' : 'Lookbook portrait'}
             </p>
             <h3
               id="lightbox-title"
-              className="mt-2 font-display text-3xl font-medium uppercase leading-tight text-[#F2ECE1]"
+              className="mt-2 font-display text-3xl font-medium leading-tight text-[#F2ECE1]"
             >
               {item.title}
             </h3>
-            <p className="mt-4 text-sm leading-relaxed text-[#A89F91]">
+            <p className="mt-4 text-sm leading-relaxed text-[#B5ACA0]">
               {item.description}
             </p>
-            <div className="mt-6 border-t border-[#F2ECE1]/12 pt-4 font-display text-base italic text-[#D2C9BC]">
+            <div className="mt-6 border-t border-[#F2ECE1]/10 pt-4 text-sm text-[#B5ACA0]">
               {item.specs}
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-3">
+          <div className="mt-8 flex flex-col gap-2.5">
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onInquireLook(`${item.brandLine}: ${item.title}`);
               }}
-              className="min-h-11 w-full bg-[#CFA34B] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B0A09] transition-all hover:bg-[#E5C170] active:scale-[0.985] cursor-pointer"
+              className="h-11 w-full rounded-md bg-[#CFA34B] px-5 text-sm font-medium text-[#0B0A09] transition-[background-color,transform] duration-150 hover:bg-[#DFB763] active:scale-[0.97] cursor-pointer"
             >
-              Request This Look
+              Request this look
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-10 w-full border border-[#F2ECE1]/20 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#D2C9BC] transition-colors hover:border-[#F2ECE1]/45 hover:text-[#F2ECE1] cursor-pointer"
+              className="h-10 w-full rounded-md border border-[#F2ECE1]/18 px-4 text-sm font-medium text-[#B5ACA0] transition-[border-color,color] duration-150 hover:border-[#F2ECE1]/36 hover:text-[#F2ECE1] cursor-pointer"
             >
               Close
             </button>
@@ -168,24 +152,23 @@ export function InquiryModal({
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
 
-  useModalEntrance(isOpen, panelRef);
+  const resetAndClose = () => {
+    setFullName('');
+    setEmail('');
+    setMessage('');
+    setSubmitted(false);
+    setErrors({});
+    onClose();
+  };
+
+  useModalEffects(isOpen, resetAndClose);
 
   useEffect(() => {
     setBusinessInterest(defaultBusiness || 'Royal African Pride');
     setSubmitted(false);
     setErrors({});
   }, [defaultBusiness, isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -208,67 +191,59 @@ export function InquiryModal({
     });
   };
 
-  const resetAndClose = () => {
-    setFullName('');
-    setEmail('');
-    setMessage('');
-    setSubmitted(false);
-    setErrors({});
-    onClose();
-  };
-
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="inquiry-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0A09]/85 p-4 backdrop-blur-md"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0B0A09]/85 p-4 backdrop-blur-md"
       onClick={resetAndClose}
     >
       <div
-        ref={panelRef}
-        className="bg-woven-obsidian relative w-full max-w-lg border border-[#CFA34B]/35 p-6 shadow-[0_32px_80px_rgba(0,0,0,0.75)] sm:p-8"
+        className="modal-panel relative w-full max-w-lg rounded-2xl border border-[#F2ECE1]/12 bg-[#11100E] p-6 shadow-[0_32px_80px_rgba(0,0,0,0.75)] sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#F2ECE1]/12 pb-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#F2ECE1]/10 pb-5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CFA34B]">
-              Royal African Pride Concierge
+            <p className="text-xs font-medium text-[#E2BE72]">
+              House concierge
             </p>
             <h3
               id="inquiry-modal-title"
-              className="mt-1.5 font-display text-3xl font-medium uppercase tracking-[0.02em] text-[#F2ECE1]"
+              className="mt-1 font-display text-3xl font-medium text-[#F2ECE1]"
             >
-              Send an Inquiry
+              Send an inquiry
             </h3>
           </div>
           <button
             type="button"
             onClick={resetAndClose}
             aria-label="Close inquiry modal"
-            className="inline-flex h-10 w-10 items-center justify-center border border-[#F2ECE1]/18 text-[#A89F91] transition-colors hover:border-[#CFA34B] hover:text-[#F2ECE1] cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#F2ECE1]/14 bg-[#171512] text-[#B5ACA0] transition-[border-color,color] duration-150 hover:border-[#CFA34B] hover:text-[#F2ECE1] cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
         {submitted ? (
-          <div className="mt-6 border border-[#CFA34B]/30 bg-[#14110E] p-7 text-center">
+          <div className="mt-6 rounded-xl border border-[#F2ECE1]/10 bg-[#171512] p-7 text-center">
             <CheckCircle2
               className="mx-auto h-9 w-9 text-[#CFA34B]"
+              strokeWidth={1.5}
               aria-hidden="true"
             />
-            <h4 className="mt-4 font-display text-2xl font-medium uppercase text-[#F2ECE1]">
-              Inquiry Received
+            <h4 className="mt-4 font-display text-2xl font-medium text-[#F2ECE1]">
+              Inquiry received
             </h4>
-            <p className="mt-2 text-sm text-[#A89F91]">
+            <p className="mt-2 text-sm text-[#B5ACA0]">
               Thank you, {fullName}. Your note regarding{' '}
-              <span className="text-[#F2ECE1]">{businessInterest}</span> has been recorded.
+              <span className="text-[#F2ECE1]">{businessInterest}</span> has
+              been recorded.
             </p>
             <button
               type="button"
               onClick={resetAndClose}
-              className="mt-6 min-h-11 bg-[#CFA34B] px-7 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B0A09] transition-all hover:bg-[#E5C170] active:scale-[0.985] cursor-pointer"
+              className="mt-6 h-11 rounded-md bg-[#CFA34B] px-7 text-sm font-medium text-[#0B0A09] transition-[background-color,transform] duration-150 hover:bg-[#DFB763] active:scale-[0.97] cursor-pointer"
             >
               Done
             </button>
@@ -278,9 +253,9 @@ export function InquiryModal({
             <div>
               <label
                 htmlFor="inquiry-name"
-                className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+                className="block text-sm font-medium text-[#F2ECE1]"
               >
-                Full Name
+                Full name
               </label>
               <input
                 id="inquiry-name"
@@ -288,19 +263,19 @@ export function InquiryModal({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Your full name"
-                className="mt-1.5 min-h-11 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2 text-sm text-[#F2ECE1] placeholder:text-[#6E675E] focus:border-[#CFA34B]"
+                className="mt-1.5 h-11 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 text-sm text-[#F2ECE1] placeholder:text-[#847C70] focus:border-[#CFA34B]"
               />
               {errors.fullName && (
-                <p className="mt-1 text-xs text-[#E5C170]">{errors.fullName}</p>
+                <p className="mt-1 text-xs text-[#E56B6F]">{errors.fullName}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="inquiry-email"
-                className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+                className="block text-sm font-medium text-[#F2ECE1]"
               >
-                Email Address
+                Email address
               </label>
               <input
                 id="inquiry-email"
@@ -308,25 +283,25 @@ export function InquiryModal({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 min-h-11 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2 text-sm text-[#F2ECE1] placeholder:text-[#6E675E] focus:border-[#CFA34B]"
+                className="mt-1.5 h-11 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 text-sm text-[#F2ECE1] placeholder:text-[#847C70] focus:border-[#CFA34B]"
               />
               {errors.email && (
-                <p className="mt-1 text-xs text-[#E5C170]">{errors.email}</p>
+                <p className="mt-1 text-xs text-[#E56B6F]">{errors.email}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="inquiry-business"
-                className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+                className="block text-sm font-medium text-[#F2ECE1]"
               >
-                Business Division
+                Business division
               </label>
               <select
                 id="inquiry-business"
                 value={businessInterest}
                 onChange={(e) => setBusinessInterest(e.target.value)}
-                className="mt-1.5 min-h-11 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2 text-sm text-[#F2ECE1] focus:border-[#CFA34B]"
+                className="mt-1.5 h-11 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 text-sm text-[#F2ECE1] focus:border-[#CFA34B]"
               >
                 <option value={defaultBusiness}>{defaultBusiness}</option>
                 {businessOptions
@@ -338,7 +313,7 @@ export function InquiryModal({
                   ))}
               </select>
               {errors.businessInterest && (
-                <p className="mt-1 text-xs text-[#E5C170]">
+                <p className="mt-1 text-xs text-[#E56B6F]">
                   {errors.businessInterest}
                 </p>
               )}
@@ -347,36 +322,36 @@ export function InquiryModal({
             <div>
               <label
                 htmlFor="inquiry-message"
-                className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+                className="block text-sm font-medium text-[#F2ECE1]"
               >
-                How can we help?
+                How can we help
               </label>
               <textarea
                 id="inquiry-message"
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Share your wig order details, catering date, or partnership idea..."
-                className="mt-1.5 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2.5 text-sm text-[#F2ECE1] placeholder:text-[#6E675E] focus:border-[#CFA34B]"
+                placeholder="Share your wig order details, catering date, or partnership idea"
+                className="mt-1.5 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 py-2.5 text-sm text-[#F2ECE1] placeholder:text-[#847C70] focus:border-[#CFA34B]"
               />
               {errors.message && (
-                <p className="mt-1 text-xs text-[#E5C170]">{errors.message}</p>
+                <p className="mt-1 text-xs text-[#E56B6F]">{errors.message}</p>
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3">
+            <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="min-h-11 border border-[#F2ECE1]/20 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D2C9BC] transition-colors hover:border-[#F2ECE1]/45 hover:text-[#F2ECE1] cursor-pointer"
+                className="h-11 rounded-md border border-[#F2ECE1]/18 px-5 text-sm font-medium text-[#B5ACA0] transition-[border-color,color] duration-150 hover:border-[#F2ECE1]/36 hover:text-[#F2ECE1] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-11 bg-[#CFA34B] px-6 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B0A09] transition-all hover:bg-[#E5C170] active:scale-[0.985] cursor-pointer"
+                className="h-11 rounded-md bg-[#CFA34B] px-6 text-sm font-medium text-[#0B0A09] transition-[background-color,transform] duration-150 hover:bg-[#DFB763] active:scale-[0.97] cursor-pointer"
               >
-                Send Inquiry
+                Send inquiry
               </button>
             </div>
           </form>
@@ -406,18 +381,8 @@ export function AddVentureModal({
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<SubBusiness['status']>('Launching Soon');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const panelRef = useRef<HTMLDivElement>(null);
 
-  useModalEntrance(isOpen, panelRef);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  useModalEffects(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -449,33 +414,32 @@ export function AddVentureModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-venture-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0A09]/85 p-4 backdrop-blur-md"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0B0A09]/85 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        ref={panelRef}
-        className="bg-woven-obsidian relative w-full max-w-lg border border-[#CFA34B]/35 p-6 shadow-[0_32px_80px_rgba(0,0,0,0.75)] sm:p-8"
+        className="modal-panel relative w-full max-w-lg rounded-2xl border border-[#F2ECE1]/12 bg-[#11100E] p-6 shadow-[0_32px_80px_rgba(0,0,0,0.75)] sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#F2ECE1]/12 pb-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#F2ECE1]/10 pb-5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CFA34B]">
-              Modular Starter Builder
+            <p className="text-xs font-medium text-[#E2BE72]">
+              House directory
             </p>
             <h3
               id="add-venture-title"
-              className="mt-1.5 font-display text-3xl font-medium uppercase tracking-[0.02em] text-[#F2ECE1]"
+              className="mt-1 font-display text-3xl font-medium text-[#F2ECE1]"
             >
-              Add a New Sub-Business
+              Add a new sub-business
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close add sub-business modal"
-            className="inline-flex h-10 w-10 items-center justify-center border border-[#F2ECE1]/18 text-[#A89F91] transition-colors hover:border-[#CFA34B] hover:text-[#F2ECE1] cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#F2ECE1]/14 bg-[#171512] text-[#B5ACA0] transition-[border-color,color] duration-150 hover:border-[#CFA34B] hover:text-[#F2ECE1] cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
@@ -484,40 +448,40 @@ export function AddVentureModal({
             <div>
               <label
                 htmlFor="venture-name"
-                className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+                className="block text-sm font-medium text-[#F2ECE1]"
               >
-                Business Name
+                Business name
               </label>
               <input
                 id="venture-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Royal Shea Apothecary"
-                className="mt-1.5 min-h-11 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2 text-sm text-[#F2ECE1] placeholder:text-[#6E675E] focus:border-[#CFA34B]"
+                placeholder="Royal Shea Apothecary"
+                className="mt-1.5 h-11 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 text-sm text-[#F2ECE1] placeholder:text-[#847C70] focus:border-[#CFA34B]"
               />
               {errors.name && (
-                <p className="mt-1 text-xs text-[#E5C170]">{errors.name}</p>
+                <p className="mt-1 text-xs text-[#E56B6F]">{errors.name}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="venture-division"
-                className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+                className="block text-sm font-medium text-[#F2ECE1]"
               >
-                Division / Category
+                Division or category
               </label>
               <input
                 id="venture-division"
                 type="text"
                 value={division}
                 onChange={(e) => setDivision(e.target.value)}
-                placeholder="e.g. Skincare & Body"
-                className="mt-1.5 min-h-11 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2 text-sm text-[#F2ECE1] placeholder:text-[#6E675E] focus:border-[#CFA34B]"
+                placeholder="Skincare & Body"
+                className="mt-1.5 h-11 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 text-sm text-[#F2ECE1] placeholder:text-[#847C70] focus:border-[#CFA34B]"
               />
               {errors.division && (
-                <p className="mt-1 text-xs text-[#E5C170]">{errors.division}</p>
+                <p className="mt-1 text-xs text-[#E56B6F]">{errors.division}</p>
               )}
             </div>
           </div>
@@ -526,29 +490,29 @@ export function AddVentureModal({
             <div>
               <label
                 htmlFor="venture-tagline"
-                className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+                className="block text-sm font-medium text-[#F2ECE1]"
               >
-                Short Tagline
+                Short tagline
               </label>
               <input
                 id="venture-tagline"
                 type="text"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                placeholder="e.g. Raw Botanical Glow"
-                className="mt-1.5 min-h-11 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2 text-sm text-[#F2ECE1] placeholder:text-[#6E675E] focus:border-[#CFA34B]"
+                placeholder="Raw Botanical Glow"
+                className="mt-1.5 h-11 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 text-sm text-[#F2ECE1] placeholder:text-[#847C70] focus:border-[#CFA34B]"
               />
               {errors.tagline && (
-                <p className="mt-1 text-xs text-[#E5C170]">{errors.tagline}</p>
+                <p className="mt-1 text-xs text-[#E56B6F]">{errors.tagline}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="venture-status"
-                className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+                className="block text-sm font-medium text-[#F2ECE1]"
               >
-                Launch Stage
+                Launch stage
               </label>
               <select
                 id="venture-status"
@@ -556,7 +520,7 @@ export function AddVentureModal({
                 onChange={(e) =>
                   setStatus(e.target.value as SubBusiness['status'])
                 }
-                className="mt-1.5 min-h-11 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2 text-sm text-[#F2ECE1] focus:border-[#CFA34B]"
+                className="mt-1.5 h-11 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 text-sm text-[#F2ECE1] focus:border-[#CFA34B]"
               >
                 <option value="Active">Active</option>
                 <option value="Launching Soon">Launching Soon</option>
@@ -568,7 +532,7 @@ export function AddVentureModal({
           <div>
             <label
               htmlFor="venture-description"
-              className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2C9BC]"
+              className="block text-sm font-medium text-[#F2ECE1]"
             >
               Description
             </label>
@@ -577,27 +541,29 @@ export function AddVentureModal({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Briefly describe what this new Royal African Pride business offers..."
-              className="mt-1.5 w-full border border-[#F2ECE1]/18 bg-[#0B0A09] px-3.5 py-2.5 text-sm text-[#F2ECE1] placeholder:text-[#6E675E] focus:border-[#CFA34B]"
+              placeholder="Briefly describe what this Royal African Pride business offers"
+              className="mt-1.5 w-full rounded-md border border-[#F2ECE1]/14 bg-[#0B0A09] px-3.5 py-2.5 text-sm text-[#F2ECE1] placeholder:text-[#847C70] focus:border-[#CFA34B]"
             />
             {errors.description && (
-              <p className="mt-1 text-xs text-[#E5C170]">{errors.description}</p>
+              <p className="mt-1 text-xs text-[#E56B6F]">
+                {errors.description}
+              </p>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3">
+          <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 border border-[#F2ECE1]/20 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D2C9BC] transition-colors hover:border-[#F2ECE1]/45 hover:text-[#F2ECE1] cursor-pointer"
+              className="h-11 rounded-md border border-[#F2ECE1]/18 px-5 text-sm font-medium text-[#B5ACA0] transition-[border-color,color] duration-150 hover:border-[#F2ECE1]/36 hover:text-[#F2ECE1] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="min-h-11 bg-[#CFA34B] px-6 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B0A09] transition-all hover:bg-[#E5C170] active:scale-[0.985] cursor-pointer"
+              className="h-11 rounded-md bg-[#CFA34B] px-6 text-sm font-medium text-[#0B0A09] transition-[background-color,transform] duration-150 hover:bg-[#DFB763] active:scale-[0.97] cursor-pointer"
             >
-              Add to Umbrella Grid
+              Add venture
             </button>
           </div>
         </form>

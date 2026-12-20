@@ -143,12 +143,16 @@ export function SafeMediaImage({
 }: SafeMediaImageProps) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   if (failed) {
     return (
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#1B1B21] via-[#131317] to-[#0A0A0C] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#171512] p-6 text-center ${className}`}
       >
         <svg
           width="32"
@@ -156,7 +160,7 @@ export function SafeMediaImage({
           viewBox="0 0 32 32"
           fill="none"
           aria-hidden="true"
-          className="mb-3 text-[#C9A24D]"
+          className="mb-3 text-[#CFA34B]"
         >
           <path
             d="M4 24L11 15L16.5 21L21 15.5L28 24H4Z"
@@ -175,7 +179,7 @@ export function SafeMediaImage({
             strokeWidth="1.5"
           />
         </svg>
-        <span className="font-display text-sm text-[#F4EFE6]">
+        <span className="font-display text-sm text-[#F2ECE1]">
           {fallbackTitle || alt}
         </span>
       </div>

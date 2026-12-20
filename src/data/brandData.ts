@@ -82,7 +82,7 @@ export const BRAND_CONFIG = {
   /* <!-- REPLACE WITH ROYAL HEADMISTRESS LOGO --> */
   royalHeadmistressLogo: '/assets/aistudio/IMG-20261214-WA0009_18bbe9c5.jpg',
   featuredVideoReel: '/assets/aistudio/VID-20261214-WA0012_b8f6809f.mp4',
-  featuredVideoPoster: '/src/assets/images/hair_hd_lace_silk_press_1797206801886.jpg',
+  featuredVideoPoster: '/assets/images/hair_hd_lace_silk_press_1797206801886.jpg',
 };
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
@@ -106,7 +106,7 @@ export const INITIAL_HAIR_LOOKS: HairLookItem[] = [
     mediaType: 'video',
     /* <!-- UPLOADED VIDEO REEL: Replace or duplicate for tonight's new video drops --> */
     src: '/assets/aistudio/VID-20261214-WA0012_b8f6809f.mp4',
-    poster: '/src/assets/images/hair_hd_lace_silk_press_1797206801886.jpg',
+    poster: '/assets/images/hair_hd_lace_silk_press_1797206801886.jpg',
     duration: '0:37',
     specs: 'Glueless band, HD lace part, silky straight',
     description:
@@ -120,7 +120,7 @@ export const INITIAL_HAIR_LOOKS: HairLookItem[] = [
     category: 'wigs',
     mediaType: 'image',
     /* <!-- ADD HAIRSTYLE PHOTO --> */
-    src: '/src/assets/images/hair_empress_silk_waves_1797206801198.jpg',
+    src: '/assets/images/hair_empress_silk_waves_1797206801198.jpg',
     specs: 'Raw virgin, 26 in, 180% density',
     description:
       'Full-bodied single-donor waves finished with a pre-plucked melt hairline and mirror shine from root to tip.',
@@ -132,7 +132,7 @@ export const INITIAL_HAIR_LOOKS: HairLookItem[] = [
     category: 'braids',
     mediaType: 'image',
     /* <!-- ADD HAIRSTYLE PHOTO --> */
-    src: '/src/assets/images/hair_royal_knotless_braids_1797206802998.jpg',
+    src: '/assets/images/hair_royal_knotless_braids_1797206802998.jpg',
     specs: 'Waist length, featherweight, brushed gold cuffs',
     description:
       'Tension-free knotless braiding finished with soft curled ends and hand-placed gold cuffs that move lightly all day.',
@@ -144,7 +144,7 @@ export const INITIAL_HAIR_LOOKS: HairLookItem[] = [
     category: 'styling',
     mediaType: 'image',
     /* <!-- ADD HAIRSTYLE PHOTO --> */
-    src: '/src/assets/images/hair_hd_lace_silk_press_1797206801886.jpg',
+    src: '/assets/images/hair_hd_lace_silk_press_1797206801886.jpg',
     specs: '13x4 HD frontal, 14 in, bone straight',
     description:
       'Sharp collarbone bob cut with a glass-smooth press, invisible ear-to-ear lace melt, and tailored side part.',
@@ -206,7 +206,7 @@ export const KITCHEN_OFFERINGS: KitchenOffering[] = [
     category: 'signature',
     servingInfo: 'Single plate or family tray',
     priceNote: 'Signature Platter',
-    image: '/src/assets/images/kitchen_royal_jollof_suya_1797206804852.jpg',
+    image: '/assets/images/kitchen_royal_jollof_suya_1797206804852.jpg',
     description:
       'Long-grain Jollof simmered in roasted pepper reduction alongside yaji-crusted beef suya skewers and sweet fried plantains.',
     spiceLevel: 'Medium heat',
@@ -217,7 +217,7 @@ export const KITCHEN_OFFERINGS: KitchenOffering[] = [
     category: 'catering',
     servingInfo: '25 to 300 guests',
     priceNote: 'Private Events',
-    image: '/src/assets/images/kitchen_catering_banquet_1797206804021.jpg',
+    image: '/assets/images/kitchen_catering_banquet_1797206804021.jpg',
     description:
       'Private dining and celebration tablescapes featuring melon-seed Egusi, grilled whole snapper with pepper sauce, puff-puff, and chilled Zobo.',
     spiceLevel: 'Tailored spice',
@@ -228,7 +228,7 @@ export const KITCHEN_OFFERINGS: KitchenOffering[] = [
     category: 'signature',
     servingInfo: 'Weekend chef special',
     priceNote: 'House Classic',
-    image: '/src/assets/images/kitchen_egusi_pounded_yam_1797699075032.jpg',
+    image: '/assets/images/kitchen_egusi_pounded_yam_1797699075032.jpg',
     description:
       'Toasted melon seed stew folded with fresh leafy greens and tender braised beef, plated alongside warm velvety pounded yam.',
     spiceLevel: 'Warm & savory',
@@ -239,7 +239,7 @@ export const KITCHEN_OFFERINGS: KitchenOffering[] = [
     category: 'drinks',
     servingInfo: '750ml carafe or bar service',
     priceNote: 'Small Batch',
-    image: '/src/assets/images/kitchen_hibiscus_zobo_1797699074785.jpg',
+    image: '/assets/images/kitchen_hibiscus_zobo_1797699074785.jpg',
     description:
       'Cold-steeped hibiscus blossoms infused with sweet pineapple, whole cloves, star anise, and freshly pressed ginger root.',
     spiceLevel: 'Spiced, zero heat',
@@ -335,17 +335,17 @@ export const HOUSE_PILLARS: HousePillar[] = [
       'Built for women who expect effortless polish in sixty seconds. Every Royal Headmistress unit pairs single-donor luster with breathable elastic security and natural hairline detailing.',
     mediaType: 'video',
     mediaSrc: '/assets/aistudio/VID-20261214-WA0012_b8f6809f.mp4',
-    posterSrc: '/src/assets/images/hair_hd_lace_silk_press_1797206801886.jpg',
+    posterSrc: '/assets/images/hair_hd_lace_silk_press_1797206801886.jpg',
     logoOverlay: '/assets/aistudio/IMG-20261214-WA0009_18bbe9c5.jpg',
     sectionHref: '#hair-beauty',
     themeBg: '#16110B',
     accentColor: '#E5C170',
     specs: [
-      { label: 'LACE', value: 'HD Transparent', note: 'pre-plucked natural hairline' },
-      { label: 'FIT', value: 'Glueless Band', note: 'secure zero-adhesive install' },
-      { label: 'FINISH', value: 'Mirror Silk', note: 'full cuticle virgin sheen' },
+      { label: 'Lace', value: 'HD Transparent', note: 'pre-plucked natural hairline' },
+      { label: 'Fit', value: 'Glueless Band', note: 'secure zero-adhesive install' },
+      { label: 'Finish', value: 'Mirror Silk', note: 'full cuticle virgin sheen' },
     ],
-    footerNote: 'CUSTOM FITTINGS · STUDIO VIDEO VERIFIED',
+    footerNote: 'Custom fittings · Studio video verified',
   },
   {
     id: 'pillar-royal-empress',
@@ -355,16 +355,16 @@ export const HOUSE_PILLARS: HousePillar[] = [
     story:
       'From waist-length jet-black body waves to featherweight knotless braids adorned with brushed gold cuffs, Royal Empress celebrates crown craft rooted in modern African elegance.',
     mediaType: 'image',
-    mediaSrc: '/src/assets/images/hair_empress_silk_waves_1797206801198.jpg',
+    mediaSrc: '/assets/images/hair_empress_silk_waves_1797206801198.jpg',
     sectionHref: '#hair-beauty',
     themeBg: '#0E1412',
     accentColor: '#DFC384',
     specs: [
-      { label: 'ORIGIN', value: 'Single-Donor Raw', note: 'double-drawn thickness' },
-      { label: 'LENGTHS', value: '14 to 32 Inches', note: 'tailored custom density' },
-      { label: 'ATELIER', value: 'Braids & Press', note: 'in-studio scalp care' },
+      { label: 'Origin', value: 'Single-Donor Raw', note: 'double-drawn thickness' },
+      { label: 'Lengths', value: '14 to 32 Inches', note: 'tailored custom density' },
+      { label: 'Atelier', value: 'Braids & Press', note: 'in-studio scalp care' },
     ],
-    footerNote: 'RAW VIRGIN COLLECTION · MULTI-YEAR WEAR',
+    footerNote: 'Raw virgin collection · Multi-year wear',
   },
   {
     id: 'pillar-royal-kitchen',
@@ -374,16 +374,16 @@ export const HOUSE_PILLARS: HousePillar[] = [
     story:
       'Slow-simmered pepper reductions, charred yaji-crusted beef suya, rich melon-seed Egusi, and cold-steeped hibiscus Zobo brought together for weekend trays and full celebratory banquets.',
     mediaType: 'image',
-    mediaSrc: '/src/assets/images/kitchen_royal_jollof_suya_1797206804852.jpg',
+    mediaSrc: '/assets/images/kitchen_royal_jollof_suya_1797206804852.jpg',
     sectionHref: '#royal-kitchen',
     themeBg: '#1A0F0E',
     accentColor: '#E4B169',
     specs: [
-      { label: 'SIGNATURE', value: 'Smoky Jollof', note: 'fire-kissed pepper base' },
-      { label: 'GRILL', value: 'Spiced Beef Suya', note: 'roasted yaji peanut crust' },
-      { label: 'CATERING', value: '25 to 300 Guests', note: 'full banquet hospitality' },
+      { label: 'Signature', value: 'Smoky Jollof', note: 'fire-kissed pepper base' },
+      { label: 'Grill', value: 'Spiced Beef Suya', note: 'roasted yaji peanut crust' },
+      { label: 'Catering', value: '25 to 300 Guests', note: 'full banquet hospitality' },
     ],
-    footerNote: 'PREPARED FRESH TO ORDER · PRIVATE DINING',
+    footerNote: 'Prepared fresh to order · Private dining',
   },
 ];
 
