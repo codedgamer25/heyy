@@ -1,0 +1,6 @@
+{
+  "name": "Royal African Pride",
+  "description": "Royal African Pride — An umbrella brand hub uniting Royal Headmistress luxury hair & wigs, Royal African Kitchen culinary experiences, and expandable heritage ventures.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
